@@ -15,7 +15,19 @@ A demo video (outdated) can be found [here](https://www.youtube.com/watch?v=XDAc
 
 1. Install a version of [Python](https://www.python.org/downloads/) 3.8 or later.
 
-2. Navigate to the root directory. Use the package manager [pip](https://pip.pypa.io/en/stable/) to install the necessary dependencies.
+2. Install PyTorch with the CUDA build that matches your GPU drivers (recommended for performance). For example, with CUDA 11.8:
+
+```
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+```
+
+If you do not have an NVIDIA GPU or CUDA installed, you can install the CPU build instead:
+
+```
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+3. Navigate to the root directory. Use the package manager [pip](https://pip.pypa.io/en/stable/) to install the remaining dependencies.
 
 ```
 pip install -r requirements.txt
