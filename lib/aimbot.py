@@ -60,10 +60,15 @@ class Aimbot:
     def __init__(self, box_constant = 416, collect_data = False, mouse_delay = 0.0001, debug = False):
         #controls the initial centered box width and height of the "Lunar Vision" window
         self.box_constant = box_constant #controls the size of the detection box (equaling the width and height)
+        if hasattr(torch, "set_float32_matmul_precision"):
+            torch.set_float32_matmul_precision("high")
 
         print("[INFO] Loading the neural network model")
-        self.model = torch.hub.load('ultralytics/yolov5', 'custom', path='lib/best.pt', force_reload = True)
-        if torch.cuda.is_available():
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.model = torch.hub.load('ultralytics/yolov5', 'custom', path='lib/best.pt', force_reload = False)
+        self.model.to(self.device)
+        self.model.eval()
+        if self.device == "cuda":
             print(colored("CUDA ACCELERATION [ENABLED]", "green"))
         else:
             print(colored("[!] CUDA ACCELERATION IS UNAVAILABLE", "red"))
@@ -155,9 +160,11 @@ class Aimbot:
 
         while True:
             start_time = time.perf_counter()
+            player_in_frame = False
             frame = np.array(Aimbot.screen.grab(detection_box))
             if self.collect_data: orig_frame = np.copy((frame))
-            results = self.model(frame)
+            with torch.no_grad():
+                results = self.model(frame)
 
             if len(results.xyxy[0]) != 0: #player detected
                 least_crosshair_dist = closest_detection = player_in_frame = False
